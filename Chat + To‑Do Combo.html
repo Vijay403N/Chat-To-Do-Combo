@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat + To‑Do Combo</title>
+<style>
+  body{margin:0;font-family:Arial,sans-serif;background:#f9fafc;color:#333}
+  header{background:#0b74de;color:#fff;padding:1.5rem;text-align:center}
+  h1{margin:0}
+  main{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1000px;margin:2rem auto;padding:1rem}
+  .card{background:#fff;padding:1rem;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.08);display:flex;flex-direction:column}
+  h2{margin-top:0;color:#0ea5a4}
+  /* Chat */
+  .messages{flex:1;overflow-y:auto;padding:.5rem;border:1px solid #ddd;border-radius:8px;margin-bottom:.5rem}
+  .bubble{max-width:70%;padding:.6rem;margin:.4rem;border-radius:12px;word-wrap:break-word}
+  .sent{background:#0ea5a4;color:#fff;margin-left:auto}
+  .received{background:#e5e7eb;color:#333;margin-right:auto}
+  .input-area{display:flex}
+  .input-area input{flex:1;padding:.6rem;border:1px solid #ccc;border-radius:6px}
+  .input-area button{margin-left:.5rem;padding:.6rem 1rem;background:#0b74de;color:#fff;border:none;border-radius:6px;cursor:pointer}
+  /* To‑Do */
+  ul{list-style:none;padding:0;margin:.5rem 0}
+  li{padding:.4rem;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+  .delete{background:#ef4444;color:#fff;border:none;border-radius:6px;padding:.3rem .6rem;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>Chat + To‑Do Dashboard</h1>
+</header>
+
+<main>
+  <!-- Chat -->
+  <div class="card">
+    <h2>Chat</h2>
+    <div id="messages" class="messages">
+      <div class="bubble received">Welcome to the chat!</div>
+    </div>
+    <div class="input-area">
+      <input id="msgInput" type="text" placeholder="Type a message...">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <!-- To‑Do -->
+  <div class="card">
+    <h2>To‑Do List</h2>
+    <input id="taskInput" type="text" placeholder="New task">
+    <button onclick="addTask()">Add Task</button>
+    <ul id="taskList"></ul>
+  </div>
+</main>
+
+<script>
+  // Chat
+  const messages=document.getElementById('messages');
+  const msgInput=document.getElementById('msgInput');
+  function sendMessage(){
+    const text=msgInput.value.trim();
+    if(text==='') return;
+    const bubble=document.createElement('div');
+    bubble.className='bubble sent';
+    bubble.textContent=text;
+    messages.appendChild(bubble);
+    msgInput.value='';
+    messages.scrollTop=messages.scrollHeight;
+    setTimeout(()=>{
+      const reply=document.createElement('div');
+      reply.className='bubble received';
+      reply.textContent="Echo: "+text;
+      messages.appendChild(reply);
+      messages.scrollTop=messages.scrollHeight;
+    },1000);
+  }
+
+  // To‑Do
+  let tasks=JSON.parse(localStorage.getItem('tasks')||'[]');
+  const taskList=document.getElementById('taskList');
+  function renderTasks(){
+    taskList.innerHTML='';
+    tasks.forEach((t,i)=>{
+      const li=document.createElement('li');
+      li.textContent=t;
+      const del=document.createElement('button');
+      del.textContent='✕';
+      del.className='delete';
+      del.onclick=()=>{tasks.splice(i,1);saveTasks();};
+      li.appendChild(del);
+      taskList.appendChild(li);
+    });
+  }
+  function addTask(){
+    const val=document.getElementById('taskInput').value.trim();
+    if(val){tasks.push(val);document.getElementById('taskInput').value='';saveTasks();}
+  }
+  function saveTasks(){localStorage.setItem('tasks',JSON.stringify(tasks));renderTasks();}
+  renderTasks();
+</script>
+</body>
+</html>
